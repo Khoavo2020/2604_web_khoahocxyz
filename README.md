@@ -25,6 +25,7 @@ Tech direction hiện tại:
 
 - `index.html` : trang chủ
 - `lich-am-duong/`: lịch âm dương
+- `htit/`     : thống kê tàu ra vào cảng HTIT (data `data/htit/vessel-calls.json`, cập nhật bởi `scripts/fetch-htit-vessels.py` qua GitHub Actions `htit-vessels.yml` mỗi 6 giờ)
 - `goc-nhin/`  : chuyên mục góc nhìn, xu hướng
 - `khoa-hoc/`  : chuyên mục Khoa học
 - `kinh-te-hoc/`: chuyên mục kinh tế học
