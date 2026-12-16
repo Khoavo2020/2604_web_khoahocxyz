@@ -1,6 +1,30 @@
 {
  "note": "Summer deadweight (DWT) per HTIT vessel code, looked up manually by IMO on public vessel databases. Barges are not included. Add new vessels by hand.",
  "vessels": {
+  "AGAM": {
+   "name": "MSC AGAMEMNON VIII",
+   "imo": "9315381",
+   "dwt": 115926,
+   "source": "vesselfinder.com"
+  },
+  "ANCH": {
+   "name": "MSC ANCHORAGE",
+   "imo": "9619440",
+   "dwt": 118176,
+   "source": "atlas.flexport.com"
+  },
+  "ANCO": {
+   "name": "MSC ANCONA III",
+   "imo": "9259379",
+   "dwt": 33216,
+   "source": "vesselfinder.com"
+  },
+  "ANZU": {
+   "name": "MSC ANZU",
+   "imo": "9710426",
+   "dwt": 127360,
+   "source": "vesselfinder.com"
+  },
   "ARCH": {
    "name": "MSC ARCHIMIDIS VIII",
    "imo": "9315379",
@@ -29,6 +53,12 @@
    "name": "MSC CANDICE",
    "imo": "9339284",
    "dwt": 132035,
+   "source": "vesselfinder.com"
+  },
+  "CAPR": {
+   "name": "HT CAPRICORN",
+   "imo": "9426805",
+   "dwt": 63059,
    "source": "vesselfinder.com"
   },
   "CHAB": {
@@ -61,6 +91,18 @@
    "dwt": 109968,
    "source": "vesselfinder.com"
   },
+  "COCH": {
+   "name": "CONTI CHIVALRY",
+   "imo": "9293791",
+   "dwt": 106950,
+   "source": "vesselfinder.com"
+  },
+  "COHE": {
+   "name": "COSCO HELLAS",
+   "imo": "9308510",
+   "dwt": 113939,
+   "source": "atlas.flexport.com"
+  },
   "COLE": {
    "name": "MSC COLETTE III",
    "imo": "9232761",
@@ -85,6 +127,12 @@
    "dwt": 87609,
    "source": "vesselfinder.com"
   },
+  "COVA": {
+   "name": "COSCO VALENCIA",
+   "imo": "9484390",
+   "dwt": 49985,
+   "source": "maritimeoptima.com"
+  },
   "CSAS": {
    "name": "CSCL ASIA",
    "imo": "9285976",
@@ -101,6 +149,12 @@
    "name": "CSCL WINTER",
    "imo": "9645877",
    "dwt": 121839,
+   "source": "vesselfinder.com"
+  },
+  "DENI": {
+   "name": "MSC DENISSE X",
+   "imo": "9219795",
+   "dwt": 119185,
    "source": "vesselfinder.com"
   },
   "DVAO": {
@@ -127,6 +181,12 @@
    "dwt": 111184,
    "source": "vesselfinder.com"
   },
+  "FRAN": {
+   "name": "MSC FRANCESCA",
+   "imo": "9401116",
+   "dwt": 174897,
+   "source": "vesselfinder.com"
+  },
   "GENE": {
    "name": "MSC GENERAL IV",
    "imo": "9344708",
@@ -143,6 +203,12 @@
    "name": "GREENLAND",
    "imo": "9970002",
    "dwt": 93747,
+   "source": "vesselfinder.com"
+  },
+  "HAVE": {
+   "name": "MSC NEW HAVEN",
+   "imo": "9293777",
+   "dwt": 100887,
    "source": "vesselfinder.com"
   },
   "HCMC": {
@@ -168,6 +234,12 @@
    "imo": "9450337",
    "dwt": 128287,
    "source": "vesselfinder.com"
+  },
+  "KALI": {
+   "name": "MSC KALINA",
+   "imo": "9399026",
+   "dwt": 187080,
+   "source": "magicport.ai"
   },
   "KANO": {
    "name": "MSC KANOKO",
@@ -199,16 +271,40 @@
    "dwt": 155851,
    "source": "vesselfinder.com"
   },
+  "MAMA": {
+   "name": "MSC MARTINA MARIA",
+   "imo": "9540077",
+   "dwt": 179762,
+   "source": "atlas.flexport.com"
+  },
   "MAME": {
    "name": "MSC AMEERA III",
    "imo": "9346017",
    "dwt": 48179,
    "source": "vesselfinder.com"
   },
+  "MANS": {
+   "name": "MSC ANS",
+   "imo": "9282261",
+   "dwt": 73291,
+   "source": "vesselfinder.com"
+  },
   "MANU": {
    "name": "MSC MANU",
    "imo": "9238789",
    "dwt": 53327,
+   "source": "vesselfinder.com"
+  },
+  "MARA": {
+   "name": "MSC MARA",
+   "imo": "9932892",
+   "dwt": 162524,
+   "source": "magicport.ai"
+  },
+  "MASA": {
+   "name": "MSC MARIA SAVERIA",
+   "imo": "9467421",
+   "dwt": 175327,
    "source": "vesselfinder.com"
   },
   "MATO": {
@@ -229,6 +325,12 @@
    "dwt": 99518,
    "source": "vesselfinder.com"
   },
+  "MBSN": {
+   "name": "MSC BUSAN VIII",
+   "imo": "9289087",
+   "dwt": 125943,
+   "source": "magicport.ai"
+  },
   "MCAP": {
    "name": "MSC CAPE III",
    "imo": "9360271",
@@ -240,6 +342,24 @@
    "imo": "9975600",
    "dwt": 131034,
    "source": "magicport.ai"
+  },
+  "MCOD": {
+   "name": "MSC COTE D'IVOIRE",
+   "imo": "9974474",
+   "dwt": 106782,
+   "source": "vesselfinder.com"
+  },
+  "MCRI": {
+   "name": "MSC CRISTINA",
+   "imo": "9465241",
+   "dwt": 155851,
+   "source": "vesselfinder.com"
+  },
+  "MCRL": {
+   "name": "MSC CAROLE",
+   "imo": "9785445",
+   "dwt": 141467,
+   "source": "vesselfinder.com"
   },
   "MCRT": {
    "name": "MSC CHARLESTON",
@@ -277,6 +397,12 @@
    "dwt": 187080,
    "source": "vesselfinder.com"
   },
+  "MGLA": {
+   "name": "MSC GIULIA",
+   "imo": "9770737",
+   "dwt": 128764,
+   "source": "vesselfinder.com"
+  },
   "MGRV": {
    "name": "GREENVILLE",
    "imo": "9970014",
@@ -289,17 +415,95 @@
    "dwt": 37965,
    "source": "vesselfinder.com"
   },
+  "MHSM": {
+   "name": "MSC HUSUM III",
+   "imo": "9326835",
+   "dwt": 34253,
+   "source": "vesselfinder.com"
+  },
+  "MILR": {
+   "name": "MSC ILARIA",
+   "imo": "9962586",
+   "dwt": 202562,
+   "source": "vesselfinder.com"
+  },
   "MIND": {
    "name": "MSC INDEPENDENT III",
    "imo": "9336191",
    "dwt": 35880,
    "source": "vesselfinder.com"
   },
+  "MINE": {
+   "name": "MSC IRENE",
+   "imo": "9399040",
+   "dwt": 187080,
+   "source": "vesselfinder.com"
+  },
+  "MJAM": {
+   "name": "MSC JAMBOREE IX",
+   "imo": "9450363",
+   "dwt": 128287,
+   "source": "vesselfinder.com"
+  },
+  "MJUD": {
+   "name": "MSC JUDITH",
+   "imo": "9299549",
+   "dwt": 126591,
+   "source": "vesselfinder.com"
+  },
+  "MKAT": {
+   "name": "MSC KATRINA",
+   "imo": "9467445",
+   "dwt": 175327,
+   "source": "vesselfinder.com"
+  },
+  "MKRY": {
+   "name": "MSC KERRY VII",
+   "imo": "9221815",
+   "dwt": 79501,
+   "source": "vesselfinder.com"
+  },
+  "MKUM": {
+   "name": "MSC KUMSAL",
+   "imo": "9305506",
+   "dwt": 123586,
+   "source": "vesselfinder.com"
+  },
+  "MLID": {
+   "name": "MSC LIDIA III",
+   "imo": "9383223",
+   "dwt": 34362,
+   "source": "atlas.flexport.com"
+  },
+  "MLIV": {
+   "name": "MSC LIVORNO",
+   "imo": "9461427",
+   "dwt": 190668,
+   "source": "vesselfinder.com"
+  },
+  "MLSP": {
+   "name": "MSC LA SPEZIA",
+   "imo": "9461403",
+   "dwt": 190668,
+   "source": "vesselfinder.com"
+  },
+  "MLZA": {
+   "name": "MSC LORENZA",
+   "imo": "9962598",
+   "dwt": 202562,
+   "source": "maritimeoptima.com"
+  },
   "MMAE": {
    "name": "MSC MAEVA",
    "imo": "9289128",
    "dwt": 126526,
    "source": "vesselfinder.com"
+  },
+  "MMCR": {
+   "name": "MSC MONICA CRISTINA",
+   "imo": "9932050",
+   "dwt": 159528,
+   "source": "magicport.ai"
   },
   "MMEL": {
    "name": "MSC MELATILDE",
@@ -317,6 +521,18 @@
    "name": "MSC NEW JERSEY III",
    "imo": "9571301",
    "dwt": 45490,
+   "source": "vesselfinder.com"
+  },
+  "MNIC": {
+   "name": "MSC NICOLE X",
+   "imo": "9214898",
+   "dwt": 110387,
+   "source": "vesselfinder.com"
+  },
+  "MPRE": {
+   "name": "MSC PRECISION V",
+   "imo": "9450296",
+   "dwt": 66727,
    "source": "vesselfinder.com"
   },
   "MPSC": {
@@ -349,6 +565,12 @@
    "dwt": 128561,
    "source": "vesselfinder.com"
   },
+  "MSDA": {
+   "name": "MSC DARLENE",
+   "imo": "9930959",
+   "dwt": 192530,
+   "source": "magicport.ai"
+  },
   "MSDI": {
    "name": "MSC DIEGO",
    "imo": "9202649",
@@ -379,6 +601,12 @@
    "dwt": 39386,
    "source": "vesselfinder.com"
   },
+  "MSOC": {
+   "name": "MSC OCEAN II",
+   "imo": "9233636",
+   "dwt": 23648,
+   "source": "maritimeoptima.com"
+  },
   "MSPK": {
    "name": "MSC SPARKLE III",
    "imo": "9472567",
@@ -403,10 +631,28 @@
    "dwt": 33843,
    "source": "vesselfinder.com"
   },
+  "MTAR": {
+   "name": "MSC TARA III",
+   "imo": "9259381",
+   "dwt": 33232,
+   "source": "vesselfinder.com"
+  },
+  "MTAS": {
+   "name": "MSC TASMANIA III",
+   "imo": "9008574",
+   "dwt": 47373,
+   "source": "vesselfinder.com"
+  },
   "MTGR": {
    "name": "MSC TIGER III",
    "imo": "9307841",
    "dwt": 33082,
+   "source": "vesselfinder.com"
+  },
+  "MTLR": {
+   "name": "MSC TAYLOR",
+   "imo": "9932048",
+   "dwt": 159528,
    "source": "vesselfinder.com"
   },
   "MTOG": {
@@ -415,10 +661,22 @@
    "dwt": 101456,
    "source": "magicport.ai"
   },
+  "MTPA": {
+   "name": "MSC TAMPA V",
+   "imo": "9317925",
+   "dwt": 53880,
+   "source": "vesselfinder.com"
+  },
   "MTRI": {
    "name": "MSC TRIESTE",
    "imo": "9484479",
    "dwt": 182145,
+   "source": "vesselfinder.com"
+  },
+  "MTRN": {
+   "name": "MSC TURIN III",
+   "imo": "9301938",
+   "dwt": 34704,
    "source": "vesselfinder.com"
   },
   "MUDA": {
@@ -431,6 +689,12 @@
    "name": "MSC MUNDRA VIII",
    "imo": "9294989",
    "dwt": 130455,
+   "source": "vesselfinder.com"
+  },
+  "MVAD": {
+   "name": "MSC VANDYA",
+   "imo": "9484467",
+   "dwt": 182073,
    "source": "vesselfinder.com"
   },
   "MVAG": {
@@ -457,6 +721,24 @@
    "dwt": 106449,
    "source": "vesselfinder.com"
   },
+  "MYUV": {
+   "name": "MSC YUVIKA V",
+   "imo": "9141285",
+   "dwt": 70843,
+   "source": "vesselfinder.com"
+  },
+  "MZAI": {
+   "name": "MSC ZAINA III",
+   "imo": "9334519",
+   "dwt": 32971,
+   "source": "vesselfinder.com"
+  },
+  "NVRN": {
+   "name": "NAVARINO",
+   "imo": "9400289",
+   "dwt": 119995,
+   "source": "atlas.flexport.com"
+  },
   "RANI": {
    "name": "MSC RANIA",
    "imo": "9309447",
@@ -468,6 +750,12 @@
    "imo": "9139505",
    "dwt": 52532,
    "source": "magicport.ai"
+  },
+  "ROME": {
+   "name": "EXPRESS ROME",
+   "imo": "9484936",
+   "dwt": 122961,
+   "source": "vesselfinder.com"
   },
   "SATA": {
    "name": "SANTA LORETTA",
@@ -505,6 +793,12 @@
    "dwt": 111244,
    "source": "vesselfinder.com"
   },
+  "WHA9": {
+   "name": "WAN HAI A09",
+   "imo": "9555113",
+   "dwt": 144572,
+   "source": "vesselfinder.com"
+  },
   "XBZH": {
    "name": "XIN BIN ZHOU",
    "imo": "9185413",
@@ -533,6 +827,12 @@
    "name": "XIN MEI ZHOU",
    "imo": "9337925",
    "dwt": 102453,
+   "source": "vesselfinder.com"
+  },
+  "XOZH": {
+   "name": "XIN OU ZHOU",
+   "imo": "9337913",
+   "dwt": 102460,
    "source": "vesselfinder.com"
   },
   "XTCA": {
@@ -568,6 +868,12 @@
   "ZMET": {
    "name": "ZIM MOUNT EVEREST",
    "imo": "9931109",
+   "dwt": 160978,
+   "source": "vesselfinder.com"
+  },
+  "ZMFJ": {
+   "name": "ZIM MOUNT FUJI",
+   "imo": "9932517",
    "dwt": 160978,
    "source": "vesselfinder.com"
   },
