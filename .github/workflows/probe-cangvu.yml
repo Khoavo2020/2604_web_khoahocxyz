@@ -1,0 +1,17 @@
+name: Probe cangvuhaiphong (temporary)
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p tmp-probe
+          for d in 0 -1 -30 -400; do
+            curl -sS -m 60 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131" -o "tmp-probe/p$d.html" -w "d=$d %{http_code} %{size_download}\n" "https://csdltau.cangvuhaiphong.gov.vn/pages/ship_plan.aspx?d=$d" | tee -a tmp-probe/status.txt || echo "d=$d failed" | tee -a tmp-probe/status.txt
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tmp-probe && git commit -m "probe: cangvuhaiphong sample (temporary)" && git push
