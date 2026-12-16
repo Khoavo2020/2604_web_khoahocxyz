@@ -16,6 +16,8 @@
 				--text-secondary: #5f6870;
 				--series-in: #257de0;
 				--series-out: #f47230;
+				--series-cur: #00b894;
+				--series-prev: #f2a600;
 				max-width: 72rem;
 			}
 			.viz-root h2 { font-size: 1.2rem; margin: 0 0 0.75rem 0; }
@@ -44,6 +46,11 @@
 			.htit-key { border-radius: 3px; display: inline-block; height: 0.7rem; margin-right: 0.3rem; vertical-align: baseline; width: 0.7rem; }
 			.htit-key.in { background: var(--series-in); }
 			.htit-key.out { background: var(--series-out); }
+			.htit-key.cur { background: var(--series-cur); }
+			.htit-key.prev { background: var(--series-prev); }
+			.htit-up { color: #00855f; font-weight: 700; }
+			.htit-down { color: #c0392b; font-weight: 700; }
+			.htit-table tr.is-total td { border-top: 2px solid var(--line); font-weight: 700; }
 			.htit-toolbar { align-items: center; display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; margin-bottom: 0.75rem; }
 			.htit-nav { align-items: center; display: inline-flex; gap: 0.35rem; }
 			.htit-nav button {
@@ -135,6 +142,21 @@
 						</div>
 
 						<div class="htit-card">
+							<div class="htit-toolbar">
+								<h2>So sánh cùng kỳ</h2>
+								<div class="htit-nav">
+									<button type="button" id="yoy-prev" aria-label="Năm trước">&larr;</button>
+									<span id="yoy-label"></span>
+									<button type="button" id="yoy-next" aria-label="Năm sau">&rarr;</button>
+								</div>
+								<div class="htit-legend" id="yoy-legend"></div>
+							</div>
+							<p class="htit-muted" style="margin-bottom:0.5rem">Số lượt tàu vào theo tháng, năm nay so với năm trước. Tháng đang chạy so với cùng số ngày của năm trước; dòng cuối là lũy kế các tháng đã đủ của cả hai năm.</p>
+							<div class="htit-chart" id="yoy-chart"><div class="htit-tooltip" id="yoy-tooltip"></div></div>
+							<div class="htit-table-wrap" id="yoy-table" style="margin-top:0.75rem"></div>
+						</div>
+
+						<div class="htit-card">
 							<h2>Tổng hợp theo tháng</h2>
 							<div class="htit-table-wrap" id="monthly-table"></div>
 						</div>
@@ -222,7 +244,7 @@
 		<script>
 			(function () {
 				var DATA_URL = '../data/htit/vessel-calls.json';
-				var state = { calls: [], type: 'all', viewYear: 0, viewMonth: 0, selectedDay: null };
+				var state = { calls: [], type: 'all', viewYear: 0, viewMonth: 0, selectedDay: null, yoyYear: 0 };
 				var $ = function (id) { return document.getElementById(id); };
 				var nf = new Intl.NumberFormat('vi-VN');
 
@@ -382,6 +404,89 @@
 						'<h3 style="margin-top:1rem"><i class="htit-key out"></i>Tàu ra ngày ' + label + ' (' + outs.length + ')</h3><div class="htit-table-wrap">' + vesselRows(outs, 'atd') + '</div>';
 				}
 
+
+				function pct(cur, prev) {
+					if (!prev) return '<span class="htit-muted">–</span>';
+					var v = (cur - prev) / prev * 100;
+					var cls = v >= 0 ? 'htit-up' : 'htit-down';
+					return '<span class="' + cls + '">' + (v >= 0 ? '▲ ' : '▼ ') + Math.abs(v).toFixed(1).replace('.', ',') + '%</span>';
+				}
+
+				function renderYoY(calls) {
+					var y = state.yoyYear, py = y - 1, now = vnNow();
+					var nowMonth = now.slice(0, 7), nowDay = now.slice(8, 10);
+					$('yoy-label').textContent = y + ' so với ' + py;
+					$('yoy-legend').innerHTML = '<span><i class="htit-key cur"></i>' + y + '</span><span><i class="htit-key prev"></i>' + py + '</span>';
+					var rows = [];
+					for (var m = 1; m <= 12; m++) {
+						var mk = y + '-' + pad(m), pmk = py + '-' + pad(m);
+						if (mk > nowMonth) { rows.push({ m: m, cur: null, prev: count(pmk, null), partial: false }); continue; }
+						var partial = mk === nowMonth;
+						rows.push({ m: m, cur: count(mk, partial ? nowDay : null), prev: count(pmk, partial ? nowDay : null), partial: partial });
+					}
+					function count(prefix, uptoDay) {
+						var n = 0;
+						calls.forEach(function (c) {
+							if (!c.ata || c.ata.slice(0, 7) !== prefix) return;
+							if (uptoDay && c.ata.slice(8, 10) > uptoDay) return;
+							n++;
+						});
+						return n;
+					}
+					// chart
+					var max = niceMax(Math.max.apply(null, rows.map(function (r) { return Math.max(r.cur || 0, r.prev || 0); }).concat([1])));
+					var chart = $('yoy-chart'), tip = $('yoy-tooltip');
+					var W = Math.max(320, Math.round(chart.clientWidth || 900)), H = W < 600 ? 220 : 260, L = 36, R = 8, T = 10, B = 26;
+					var pw = W - L - R, ph = H - T - B, slot = pw / 12, bw = Math.max(3, Math.min(22, (slot * 0.75 - 2) / 2));
+					var svg = ['<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Số lượt tàu vào theo tháng, ' + y + ' so với ' + py + '"><g class="axis">'];
+					for (var t = 0; t <= 5; t++) {
+						var yy = T + ph - ph * t / 5;
+						svg.push('<line class="gridline" x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '"/>');
+						svg.push('<text x="' + (L - 6) + '" y="' + (yy + 4) + '" text-anchor="end">' + Math.round(max * t / 5) + '</text>');
+					}
+					rows.forEach(function (r, i) { svg.push('<text x="' + (L + slot * i + slot / 2) + '" y="' + (H - 8) + '" text-anchor="middle">T' + r.m + '</text>'); });
+					svg.push('</g>');
+					rows.forEach(function (r, i) { svg.push('<rect class="hit" data-idx="' + i + '" x="' + (L + slot * i) + '" y="' + T + '" width="' + slot + '" height="' + ph + '"/>'); });
+					function bar(x, v, color) {
+						if (!v) return '';
+						var h = ph * v / max, yTop = T + ph - h, r = Math.min(4, bw / 2, h);
+						return '<path fill="' + color + '" d="M' + x + ',' + (T + ph) + 'V' + (yTop + r) + 'Q' + x + ',' + yTop + ' ' + (x + r) + ',' + yTop +
+							'H' + (x + bw - r) + 'Q' + (x + bw) + ',' + yTop + ' ' + (x + bw) + ',' + (yTop + r) + 'V' + (T + ph) + 'Z"/>';
+					}
+					rows.forEach(function (r, i) {
+						var cx = L + slot * i + slot / 2;
+						svg.push(bar(cx - bw - 1, r.prev, 'var(--series-prev)'));
+						svg.push(bar(cx + 1, r.cur, 'var(--series-cur)'));
+					});
+					svg.push('</svg>');
+					chart.innerHTML = svg.join('');
+					chart.appendChild(tip);
+					chart.querySelectorAll('.hit').forEach(function (el) {
+						var r = rows[+el.getAttribute('data-idx')];
+						el.addEventListener('mousemove', function (ev) {
+							var box = chart.getBoundingClientRect();
+							tip.innerHTML = '<strong>Tháng ' + r.m + (r.partial ? ' (tới ' + nowDay + '/' + pad(r.m) + ')' : '') + '</strong><br>' +
+								'<i class="htit-key cur"></i>' + y + ': ' + (r.cur == null ? '–' : r.cur) + '<br><i class="htit-key prev"></i>' + py + ': ' + r.prev;
+							var x = ev.clientX - box.left + 12;
+							if (x + 170 > box.width) x = ev.clientX - box.left - 170;
+							tip.style.left = x + 'px';
+							tip.style.top = (ev.clientY - box.top - 10) + 'px';
+							tip.classList.add('is-visible');
+						});
+						el.addEventListener('mouseleave', function () { tip.classList.remove('is-visible'); });
+					});
+					// table
+					var sumCur = 0, sumPrev = 0, last = 0;
+					rows.forEach(function (r) { if (r.cur != null && !r.partial) { sumCur += r.cur; sumPrev += r.prev; last = r.m; } });
+					var body = rows.map(function (r) {
+						var note = r.partial ? ' <span class="htit-muted">· tới ' + nowDay + '/' + pad(r.m) + '</span>' : '';
+						return '<tr><td>Tháng ' + r.m + '</td><td>' + nf.format(r.prev) + note + '</td><td>' + (r.cur == null ? '<span class="htit-muted">–</span>' : nf.format(r.cur) + note) +
+							'</td><td>' + (r.cur == null ? '' : pct(r.cur, r.prev)) + '</td></tr>';
+					}).join('');
+					if (last) body += '<tr class="is-total"><td>Lũy kế cùng kỳ (T1–T' + last + ')</td><td>' + nf.format(sumPrev) + '</td><td>' + nf.format(sumCur) + '</td><td>' + pct(sumCur, sumPrev) + '</td></tr>';
+					$('yoy-table').innerHTML = '<table class="htit-table"><thead><tr><th>Tháng</th><th>Lượt vào ' + py + '</th><th>Lượt vào ' + y + '</th><th>YoY</th></tr></thead><tbody>' + body + '</tbody></table>';
+				}
+
 				function renderSummary(calls, keyFn, el, labelFn) {
 					var byIn = {}, keys = {};
 					calls.forEach(function (c) {
@@ -418,6 +523,7 @@
 					var calls = filtered();
 					renderTiles(calls);
 					renderDaily(calls);
+					renderYoY(calls);
 					renderSummary(calls, monthKey, $('monthly-table'), function (k) { return 'Tháng ' + (+k.slice(5)) + '/' + k.slice(0, 4); });
 					renderSummary(calls, quarterKey, $('quarterly-table'), function (k) { return 'Quý ' + k.slice(-1) + '/' + k.slice(0, 4); });
 					renderUpcoming(calls);
@@ -433,8 +539,10 @@
 				var resizeTimer;
 				window.addEventListener('resize', function () {
 					clearTimeout(resizeTimer);
-					resizeTimer = setTimeout(function () { if (state.calls.length) renderDaily(filtered()); }, 150);
+					resizeTimer = setTimeout(function () { if (state.calls.length) { renderDaily(filtered()); renderYoY(filtered()); } }, 150);
 				});
+				$('yoy-prev').addEventListener('click', function () { state.yoyYear--; renderYoY(filtered()); });
+				$('yoy-next').addEventListener('click', function () { if (state.yoyYear < +vnNow().slice(0, 4)) { state.yoyYear++; renderYoY(filtered()); } });
 				$('month-prev').addEventListener('click', function () { shiftMonth(-1); });
 				$('month-next').addEventListener('click', function () { shiftMonth(1); });
 				document.querySelectorAll('#filter-type button').forEach(function (btn) {
@@ -451,6 +559,7 @@
 					state.viewYear = +now.slice(0, 4);
 					state.viewMonth = +now.slice(5, 7);
 					state.selectedDay = now.slice(0, 10);
+					state.yoyYear = +now.slice(0, 4);
 					var u = data.updatedAt || '';
 					$('updated-at').textContent = 'Cập nhật: ' + u.slice(11, 16) + ' ' + u.slice(8, 10) + '/' + u.slice(5, 7) + '/' + u.slice(0, 4);
 					renderAll();
