@@ -58,7 +58,7 @@ HOMEPAGE_SECTION_CONFIG = [
 ]
 
 # Top-level directories to preserve (static pages or non-markdown sections)
-PRESERVE_DIRS = {Path("tinh-hoa-nhan-loai"), Path("lich-am-duong")}
+PRESERVE_DIRS = {Path("tinh-hoa-nhan-loai"), Path("lich-am-duong"), Path("htit")}
 CATEGORY_CHILD_PAGES = {
     "triet-hoc": [
         {
@@ -128,6 +128,10 @@ CATEGORY_CHILD_PAGES = {
             "description": "tầm nhìn - dài hạn",
             "href": "ung-dung-nang-suat/01_sub_dau-tu-chung-khoan/index.html",
             "icon": "fa-paper-plane",
+            # Buttons shown at the top of the subcategory page (same style as giao-duc).
+            "links": [
+                {"title": "Thống kê tàu HTIT", "href": "htit/index.html"},
+            ],
         },
         {
             "slug": "01_sub_giao-duc-steam",
@@ -867,6 +871,28 @@ def render_child_page_cards(parent_slug: str, category_index_path: Path) -> str:
     )
 
 
+def render_link_cards(links: list[dict[str, str]], page_path: Path) -> str:
+    if not links:
+        return ""
+
+    cards: list[str] = []
+    for link in links:
+        href = os.path.relpath(ROOT / link["href"], page_path.parent).replace("\\", "/")
+        cards.append(
+            "<article class=\"category-child-card\">"
+            f"<a href=\"{href}\">{escape(link['title'])}</a>"
+            "</article>"
+        )
+
+    return (
+        '<div class="category-children-block">'
+        '<div class="category-child-grid">'
+        + "".join(cards)
+        + "</div>"
+        "</div>"
+    )
+
+
 def build_category_header(
     prefix: str,
     title: str,
@@ -960,7 +986,7 @@ def build_subcategory_pages(articles: list[dict[str, str]], sections: dict[str, 
                 "CATEGORY_TAGLINE": child["description"],
                 "CATEGORY_DESCRIPTION": child["description"],
                 "CATEGORY_POSTS": posts_html,
-                "CATEGORY_CHILDREN_BLOCK": "",
+                "CATEGORY_CHILDREN_BLOCK": render_link_cards(child.get("links", []), category_index_path),
                 "ROOT_PREFIX": prefix,
                 "HEADER_BLOCK": header_block,
             }
