@@ -22,6 +22,13 @@
 			}
 			.viz-root h2 { font-size: 1.2rem; margin: 0 0 0.75rem 0; }
 			.htit-intro { color: var(--text-secondary); margin-bottom: 1rem; }
+			.htit-tabs { border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0.25rem; margin-bottom: 1rem; }
+			.htit-tabs button {
+				background: transparent; border: 0; border-bottom: 3px solid transparent; border-radius: 0; box-shadow: none; color: var(--text-secondary);
+				cursor: pointer; font-size: 0.95rem; font-weight: 700; height: auto; line-height: 1.2; margin-bottom: -1px; padding: 0.6rem 0.9rem;
+			}
+			.htit-tabs button.is-active { border-bottom-color: var(--series-in); color: var(--text-primary); }
+			.htit-source { background: var(--surface-2); border: 1px solid var(--line); border-radius: 0.8rem; color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1rem; padding: 0.6rem 0.85rem; }
 			.htit-card {
 				background: var(--surface-1);
 				border: 1px solid var(--line);
@@ -109,7 +116,14 @@
 						</ul>
 					</header>
 					<section class="viz-root">
-						<p class="htit-intro">Số lượt tàu <strong>vào</strong> và <strong>ra</strong> cảng HTIT (Haiphong Port TIL International Terminal, bến số 3 &amp; 4 Lạch Huyện, Hải Phòng) theo ngày, tổng hợp theo tháng và quý. Dữ liệu cập nhật tự động từ lịch tàu công khai của HTIT.</p>
+						<p class="htit-intro">Số lượt tàu <strong>vào</strong> và <strong>ra</strong> các bến của Cảng Hải Phòng (mã PHP) theo ngày, tổng hợp theo tháng và quý, kèm trọng tải DWT.</p>
+						<div class="htit-tabs" role="tablist" id="tabs">
+							<button type="button" role="tab" data-tab="ALL">All PHP</button>
+							<button type="button" role="tab" data-tab="HTIT">HTIT</button>
+							<button type="button" role="tab" data-tab="TAN VU">Tân Vũ</button>
+							<button type="button" role="tab" data-tab="CHUA VE">Chùa Vẽ</button>
+						</div>
+						<div class="htit-source" id="tab-source"></div>
 
 						<div class="htit-filters">
 							<div class="htit-seg" role="group" aria-label="Loại tàu" id="filter-type">
@@ -171,16 +185,17 @@
 							<div class="htit-table-wrap" id="quarterly-table"></div>
 						</div>
 
-						<div class="htit-card">
-							<h2>Tàu dự kiến đến</h2>
+						<div class="htit-card" id="upcoming-card">
+							<h2 id="upcoming-title">Tàu dự kiến đến</h2>
 							<div class="htit-table-wrap" id="upcoming-table"></div>
 						</div>
 
 						<div class="htit-note">
-							<p><strong>Cách đếm:</strong> tàu <em>vào</em> tính theo ngày tàu đến thực tế (ATA), tàu <em>ra</em> tính theo ngày tàu rời bến thực tế (ATD), giờ Việt Nam. Mỗi chuyến (voyage) là một lượt. Tàu đã đến nhưng chưa rời được tính ở cột vào, chưa tính ở cột ra.</p>
+							<p><strong>Tab HTIT, cách đếm:</strong> tàu <em>vào</em> tính theo ngày tàu đến thực tế (ATA), tàu <em>ra</em> tính theo ngày tàu rời bến thực tế (ATD), giờ Việt Nam. Mỗi chuyến (voyage) là một lượt. Tàu đã đến nhưng chưa rời được tính ở cột vào, chưa tính ở cột ra.</p>
 							<p><strong>DWT:</strong> trọng tải thiết kế (summer deadweight) của từng tàu, tra theo số IMO trên các vessel database công khai (VesselFinder, MagicPort, Maritime Optima). DWT không phải khối lượng hàng thực bốc xếp; sà lan không tính.</p>
 							<p><strong>Tàu biển / Sà lan:</strong> phân loại theo trường barge của hệ thống HTIT. Sà lan chủ yếu là tàu feeder nội địa.</p>
-							<p><strong>Nguồn:</strong> <a href="https://eport.htit.com.vn/search?item=vessel" rel="noopener" target="_blank">HTIT eport, tra cứu lịch tàu</a>. Số liệu mang tính tham khảo.</p>
+							<p><strong>Tab All PHP / Tân Vũ / Chùa Vẽ:</strong> đếm từ kế hoạch điều động tàu hằng ngày của Cảng vụ Hàng hải Hải Phòng. Tàu <em>vào</em> là tàu cập vào bến (từ biển hoặc di chuyển từ nơi khác tới), tàu <em>ra</em> là tàu rời bến. Bỏ qua tàu lai và phương tiện có LOA dưới 50 m. Giờ là giờ kế hoạch, có thể lệch so với thực tế.</p>
+							<p><strong>Nguồn:</strong> <a href="https://eport.htit.com.vn/search?item=vessel" rel="noopener" target="_blank">HTIT eport</a> (tab HTIT) và <a href="https://csdltau.cangvuhaiphong.gov.vn/pages/ship_plan.aspx" rel="noopener" target="_blank">Cảng vụ Hàng hải Hải Phòng</a> (các tab còn lại). Số liệu mang tính tham khảo, không phải khuyến nghị đầu tư.</p>
 						</div>
 					</section>
 				</div>
@@ -250,7 +265,7 @@
 		<script>
 			(function () {
 				var DATA_URL = '../data/htit/vessel-calls.json';
-				var state = { calls: [], type: 'all', viewYear: 0, viewMonth: 0, selectedDay: null, yoyYear: 0, measure: 'calls', dwt: {} };
+				var state = { calls: [], type: 'all', viewYear: 0, viewMonth: 0, selectedDay: null, yoyYear: 0, measure: 'calls', dwt: {}, tab: 'HTIT', htitCalls: [], htitUpdated: '', cv: null };
 				var $ = function (id) { return document.getElementById(id); };
 				var nf = new Intl.NumberFormat('vi-VN');
 
@@ -411,7 +426,7 @@
 				}
 
 
-				function dwtOf(c) { var v = state.dwt[c.vslCd]; return c.bargeChk === 'N' && v ? v.dwt : 0; }
+				function dwtOf(c) { if (c.dwtVal != null) return c.dwtVal || 0; var v = state.dwt[c.vslCd]; return c.bargeChk === 'N' && v ? v.dwt : 0; }
 				function fmtBig(v) {
 					if (v >= 1e6) return (v / 1e6).toFixed(v >= 1e7 ? 0 : 1).replace('.', ',') + 'tr';
 					if (v >= 1e3) return Math.round(v / 1e3) + 'k';
@@ -436,9 +451,9 @@
 							if (!c.ata || c.bargeChk !== 'N') return;
 							var yr = +c.ata.slice(0, 4);
 							if (yr !== y && yr !== py) return;
-							tot++; if (state.dwt[c.vslCd]) known++;
+							tot++; if (dwtOf(c)) known++;
 						});
-						$('yoy-coverage').textContent = 'Đã có DWT cho ' + known + '/' + tot + ' lượt tàu biển vào trong ' + py + '–' + y + ' (' + (tot ? Math.round(known / tot * 100) : 0) + '%). Sà lan không tính DWT. DWT là trọng tải thiết kế của tàu, không phải lượng hàng thực bốc xếp.';
+						$('yoy-coverage').textContent = 'Đã có DWT cho ' + known + '/' + tot + ' lượt tàu biển vào trong ' + py + '–' + y + ' (' + (tot ? Math.round(known / tot * 100) : 0) + '%).' + (state.tab === 'HTIT' ? ' Sà lan không tính DWT.' : '') + ' DWT là trọng tải thiết kế của tàu, không phải lượng hàng thực bốc xếp.';
 					} else {
 						$('yoy-coverage').textContent = '';
 					}
@@ -544,9 +559,54 @@
 				function renderUpcoming(calls) {
 					var now = vnNow();
 					var list = calls.filter(function (c) { return !c.ata && c.eta && c.eta >= now.slice(0, 10); })
+						.concat(state.tab === 'HTIT' ? [] : state.cvPlanned)
 						.sort(function (a, b) { return a.eta < b.eta ? -1 : 1; });
 					$('upcoming-table').innerHTML = vesselRows(list, 'eta');
 				}
+
+				var TAB_NAMES = { 'ALL': 'All PHP', 'HTIT': 'HTIT', 'TAN VU': 'Tân Vũ', 'CHUA VE': 'Chùa Vẽ' };
+				state.cvPlanned = [];
+				function cvCalls(tab) {
+					var now = vnNow().slice(0, 16), out = [], planned = [];
+					if (!state.cv) return out;
+					state.cv.events.forEach(function (e) {
+						if (tab !== 'ALL' && e.berth !== tab) return;
+						var c = { vslNm: e.name, bargeChk: 'N', dwtVal: e.dwt, ptnrCode: e.agent, berthNo: TAB_NAMES[e.berth] || e.berth };
+						var ts = e.ts + ':00';
+						if (e.ts > now) { if (e.dir === 'in') { c.eta = ts; planned.push(c); } return; }
+						if (e.dir === 'in') c.ata = ts; else c.atd = ts;
+						out.push(c);
+					});
+					state.cvPlanned = planned;
+					return out;
+				}
+				function fmtUpdated(u) { return u ? 'Cập nhật: ' + u.slice(11, 16) + ' ' + u.slice(8, 10) + '/' + u.slice(5, 7) + '/' + u.slice(0, 4) : ''; }
+				function setTab(tab) {
+					state.tab = tab;
+					document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-tab') === tab); });
+					var isHtit = tab === 'HTIT';
+					$('filter-type').style.display = isHtit ? '' : 'none';
+					if (!isHtit) state.type = 'all';
+					if (isHtit) {
+						state.calls = state.htitCalls;
+						$('updated-at').textContent = fmtUpdated(state.htitUpdated);
+						$('tab-source').innerHTML = 'Nguồn: <a href="https://eport.htit.com.vn/search?item=vessel" target="_blank" rel="noopener">HTIT eport</a>, giờ đến/rời bến <strong>thực tế</strong> (ATA/ATD), có từ 3/2025. DWT tra theo IMO từng tàu.';
+						$('upcoming-title').textContent = 'Tàu dự kiến đến';
+					} else {
+						state.calls = cvCalls(tab);
+						var first = state.cv && state.cv.events.length ? state.cv.events[0].ts.slice(0, 10) : null;
+						$('updated-at').textContent = fmtUpdated(state.cv && state.cv.updatedAt);
+						$('tab-source').innerHTML = 'Nguồn: <a href="https://csdltau.cangvuhaiphong.gov.vn/pages/ship_plan.aspx" target="_blank" rel="noopener">Kế hoạch điều động tàu, Cảng vụ Hàng hải Hải Phòng</a> (giờ theo <strong>kế hoạch</strong>, DWT theo cảng vụ). ' +
+							(tab === 'ALL' ? 'All PHP = HTIT + Tân Vũ + Chùa Vẽ (+ Hoàng Diệu nếu còn tàu). ' : '') +
+							(first ? 'Dữ liệu có từ ' + first.slice(8, 10) + '/' + first.slice(5, 7) + '/' + first.slice(0, 4) + '.' : '<strong>Chưa có dữ liệu</strong>, đang chờ máy thu thập ở Việt Nam chạy lần đầu.');
+						$('upcoming-title').textContent = 'Tàu kế hoạch vào bến';
+					}
+					document.querySelectorAll('#filter-type button').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-type') === state.type); });
+					renderAll();
+				}
+				document.querySelectorAll('#tabs button').forEach(function (btn) {
+					btn.addEventListener('click', function () { setTab(btn.getAttribute('data-tab')); });
+				});
 
 				function renderAll() {
 					var calls = filtered();
@@ -591,19 +651,23 @@
 
 				Promise.all([
 					fetch(DATA_URL, { cache: 'no-cache' }).then(function (r) { return r.json(); }),
-					fetch('../data/htit/vessel-dwt.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : { vessels: {} }; }).catch(function () { return { vessels: {} }; })
+					fetch('../data/htit/vessel-dwt.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : { vessels: {} }; }).catch(function () { return { vessels: {} }; }),
+					fetch('../data/cangvu-hp/php-calls.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
 				]).then(function (res) {
 					var data = res[0];
 					state.dwt = res[1].vessels || {};
-					state.calls = data.calls || [];
+					state.cv = res[2] && res[2].events ? res[2] : { events: [] };
+					state.htitCalls = data.calls || [];
+					state.htitUpdated = data.updatedAt || '';
 					var now = vnNow();
 					state.viewYear = +now.slice(0, 4);
 					state.viewMonth = +now.slice(5, 7);
 					state.selectedDay = now.slice(0, 10);
 					state.yoyYear = +now.slice(0, 4);
-					var u = data.updatedAt || '';
-					$('updated-at').textContent = 'Cập nhật: ' + u.slice(11, 16) + ' ' + u.slice(8, 10) + '/' + u.slice(5, 7) + '/' + u.slice(0, 4);
-					renderAll();
+					// Start on All PHP once the Cảng vụ data covers at least a week, else on HTIT.
+					var ev = state.cv.events, days = {};
+					ev.forEach(function (e) { days[e.ts.slice(0, 10)] = 1; });
+					setTab(Object.keys(days).length >= 7 ? 'ALL' : 'HTIT');
 				}).catch(function () {
 					$('updated-at').textContent = 'Không tải được dữ liệu.';
 				});
