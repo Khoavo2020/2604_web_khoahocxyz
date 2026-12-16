@@ -431,6 +431,7 @@
 		<script src="../assets/js/breakpoints.min.js"></script>
 		<script src="../assets/js/util.js"></script>
 		<script src="../assets/js/main.js"></script>
+		<script src="../assets/js/amlich-vn.js"></script>
 		<script>
 			document.addEventListener('DOMContentLoaded', function () {
 				var weekdayLabels = [
@@ -454,17 +455,6 @@
 				var today = new Date();
 				var viewYear = today.getFullYear();
 				var viewMonth = today.getMonth();
-				var lunarFormatter;
-
-				try {
-					lunarFormatter = new Intl.DateTimeFormat('en-u-ca-chinese', {
-						day: 'numeric',
-						month: 'numeric'
-					});
-				}
-				catch (error) {
-					lunarFormatter = null;
-				}
 
 				function buildWeekdays() {
 					weekdaysEl.innerHTML = weekdayLabels.map(function (label, index) {
@@ -484,33 +474,18 @@
 				}
 
 				function getLunarLabel(date) {
-					var parts;
-					var lunarDay;
-					var lunarMonth;
+					var lunar = AmLichVN.solarToLunar(date.getDate(), date.getMonth() + 1, date.getFullYear());
+					var lunarDay = lunar[0];
+					var lunarMonth = lunar[1] + (lunar[3] ? 'n' : '');
 
-					if (!lunarFormatter)
-						return '';
+					if (lunarDay === 1)
+						return lunarDay + '/' + lunarMonth;
 
-					parts = lunarFormatter.formatToParts(date);
-					lunarDay = parts.find(function (part) { return part.type === 'day'; });
-					lunarMonth = parts.find(function (part) { return part.type === 'month'; });
-
-					if (!lunarDay || !lunarMonth)
-						return '';
-
-					if (Number(lunarDay.value) === 1)
-						return lunarDay.value + '/' + lunarMonth.value;
-
-					return lunarDay.value;
+					return String(lunarDay);
 				}
 
 				function getMetaText(year, month) {
-					var baseText = 'Tháng ' + (month + 1) + ' năm ' + year;
-
-					if (!lunarFormatter)
-						return baseText + ' · Trình duyệt hiện tại chưa hỗ trợ hiển thị ngày âm.';
-
-					return baseText;
+					return 'Tháng ' + (month + 1) + ' năm ' + year;
 				}
 
 				function renderCalendar(year, month) {
