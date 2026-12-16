@@ -2,8 +2,8 @@ name: Update HTIT vessel calls
 
 on:
   schedule:
-    # Every 6 hours (UTC). 17:05 UTC = 00:05 Vietnam time.
-    - cron: "5 5,11,17,23 * * *"
+    # About every 48 hours: odd days of the month at 17:05 UTC (00:05 Vietnam time, next day).
+    - cron: "5 17 */2 * *"
   workflow_dispatch:
 
 permissions:
