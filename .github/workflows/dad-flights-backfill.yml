@@ -1,0 +1,66 @@
+name: Backfill Da Nang (DAD) arrivals
+
+on:
+  workflow_dispatch:
+    inputs:
+      months:
+        description: 'JSON list of months, e.g. ["2025-01","2025-02"]'
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dad-flights
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        month: ${{ fromJSON(inputs.months) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch one month
+        run: |
+          start="${{ matrix.month }}-01"
+          end=$(date -d "$start +1 month -1 day" +%F)
+          today=$(TZ=Asia/Ho_Chi_Minh date +%F)
+          if [[ "$end" > "$today" ]]; then end="$today"; fi
+          python3 scripts/fetch-dad-flights.py --skip-airlines --start "$start" --end "$end"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dad-${{ matrix.month }}
+          path: data/dad/arrivals/${{ matrix.month }}.json
+          if-no-files-found: ignore
+
+  commit:
+    needs: fetch
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/dad
+          pattern: dad-*
+          merge-multiple: true
+      - name: Merge and commit
+        run: |
+          mkdir -p data/dad/arrivals
+          cp /tmp/dad/*.json data/dad/arrivals/ 2>/dev/null || true
+          python3 scripts/fetch-dad-flights.py --index-only
+          git add data/dad
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data(dad): backfill arrivals ${{ inputs.months }}"
+          git pull --rebase -q
+          git push

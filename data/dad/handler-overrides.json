@@ -1,0 +1,5 @@
+{
+  "_note": "Manual corrections on top of airlines.json (scraped from danangairport.vn 'Ground handling Contact'). Edit by hand. Evidence: sags.vn news.",
+  "YP": {"handler": "SAGS", "src": "https://sags.vn/news-132.html"},
+  "SL": {"handler": "SAGS", "src": "https://sags.vn/news-202.html"}
+}

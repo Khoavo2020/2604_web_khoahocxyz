@@ -1,0 +1,49 @@
+name: Update Da Nang (DAD) arrivals
+
+on:
+  schedule:
+    # Daily at 18:20 UTC (01:20 Vietnam time): refresh the last 4 days.
+    - cron: "20 18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: dad-flights
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch DAD arrivals
+        run: python3 scripts/fetch-dad-flights.py
+
+      - name: Commit data if changed
+        id: commit
+        run: |
+          git add data/dad
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data(dad): update arrivals $(date -u +%Y-%m-%dT%H:%MZ)"
+          git pull --rebase -q
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Request GitHub Pages rebuild
+        if: steps.commit.outputs.changed == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
