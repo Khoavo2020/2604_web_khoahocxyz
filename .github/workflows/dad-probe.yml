@@ -1,0 +1,36 @@
+name: DAD probe (temporary)
+on:
+  push:
+    branches: [claude/project-thread-fqfw5i]
+    paths: [.github/workflows/dad-probe.yml]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch pages and scripts
+        run: |
+          set -x
+          mkdir -p probe && cd probe
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
+          for p in flights-flight-status-arrival flights-flight-status-departure flights-airline-informations; do
+            curl -sSL -m 60 -A "$UA" -D "$p.headers" -o "$p.html" "https://danangairport.vn/$p" || true
+          done
+          grep -oE '(src|href)="[^"]+\.js[^"]*"' flights-flight-status-arrival.html | sed -E 's/^(src|href)="//; s/"$//' | sort -u > js-list.txt || true
+          i=0
+          while read -r u; do
+            case "$u" in http*) url="$u";; //*) url="https:$u";; /*) url="https://danangairport.vn$u";; *) url="https://danangairport.vn/$u";; esac
+            i=$((i+1)); curl -sSL -m 60 -A "$UA" -o "js_$i.js" "$url" || true
+            echo "$i $url" >> js-map.txt
+          done < js-list.txt
+          grep -ohE '["'"'"'`][^"'"'"'`]*(api|Api|API|ajax|json|Flight|flight)[^"'"'"'`]*["'"'"'`]' *.html *.js | sort -u | head -400 > endpoints.txt || true
+          ls -la
+      - name: Commit probe output
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add probe
+          git commit -m "probe: danangairport.vn sample (temporary)" || exit 0
+          git push
