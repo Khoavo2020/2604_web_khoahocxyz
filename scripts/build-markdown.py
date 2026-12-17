@@ -58,7 +58,7 @@ HOMEPAGE_SECTION_CONFIG = [
 ]
 
 # Top-level directories to preserve (static pages or non-markdown sections)
-PRESERVE_DIRS = {Path("tinh-hoa-nhan-loai"), Path("lich-am-duong"), Path("htit"), Path("thong-ke-tau-php")}
+PRESERVE_DIRS = {Path("tinh-hoa-nhan-loai"), Path("lich-am-duong"), Path("htit"), Path("thong-ke-tau-php"), Path("thong-ke-chuyen-bay-sgn")}
 CATEGORY_CHILD_PAGES = {
     "triet-hoc": [
         {
@@ -131,6 +131,7 @@ CATEGORY_CHILD_PAGES = {
             # Buttons shown at the top of the subcategory page (same style as giao-duc).
             "links": [
                 {"title": "Thống kê tàu PHP", "href": "thong-ke-tau-php/index.html"},
+                {"title": "Chuyến bay SGN tại Đà Nẵng", "href": "thong-ke-chuyen-bay-sgn/index.html"},
             ],
         },
         {

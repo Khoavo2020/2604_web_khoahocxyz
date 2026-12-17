@@ -1,0 +1,543 @@
+<!DOCTYPE HTML>
+<html>
+	<head>
+		<title>Thống kê chuyến bay SGN (SAGS) tại Đà Nẵng - Khoahoc.xyz</title>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+		<meta name="description" content="Số chuyến bay hạ cánh tại sân bay Đà Nẵng do SAGS (mã SGN) phục vụ mặt đất, theo ngày, tháng, quý, cập nhật tự động từ bảng thông tin chuyến bay của sân bay." />
+		<link rel="stylesheet" href="../assets/css/main.css" />
+		<style>
+			.viz-root {
+				--surface-1: #ffffff;
+				--surface-2: #f7f8fa;
+				--line: #d8dde3;
+				--grid: #eceff2;
+				--text-primary: #1c1e21;
+				--text-secondary: #5f6870;
+				--series-in: #257de0;
+				--series-out: #f47230;
+				--series-cur: #00b894;
+				--series-prev: #f2a600;
+				max-width: 72rem;
+			}
+			.viz-root h2 { font-size: 1.2rem; margin: 0 0 0.75rem 0; }
+			.htit-intro { color: var(--text-secondary); margin-bottom: 1rem; }
+			.htit-tabs { border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0.25rem; margin-bottom: 1rem; }
+			.htit-tabs button {
+				background: transparent; border: 0; border-bottom: 3px solid transparent; border-radius: 0; box-shadow: none; color: var(--text-secondary);
+				cursor: pointer; font-size: 0.95rem; font-weight: 700; height: auto; line-height: 1.2; margin-bottom: -1px; padding: 0.6rem 0.9rem;
+			}
+			.htit-tabs button.is-active { border-bottom-color: var(--series-in); color: var(--text-primary); }
+			.htit-source { background: var(--surface-2); border: 1px solid var(--line); border-radius: 0.8rem; color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1rem; padding: 0.6rem 0.85rem; }
+			.htit-card {
+				background: var(--surface-1);
+				border: 1px solid var(--line);
+				border-radius: 1rem;
+				box-shadow: 0 18px 45px rgba(15, 23, 42, 0.06);
+				margin-bottom: 1.5rem;
+				padding: 1.1rem;
+			}
+			.htit-filters { align-items: center; display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; }
+			.htit-seg { background: var(--surface-2); border: 1px solid var(--line); border-radius: 0.8rem; display: inline-flex; padding: 0.25rem; }
+			.htit-seg button {
+				background: transparent; border: 0; border-radius: 0.6rem; box-shadow: none; color: var(--text-secondary);
+				cursor: pointer; font-size: 0.85rem; font-weight: 600; height: auto; line-height: 1.2; padding: 0.45rem 0.8rem;
+			}
+			.htit-seg button.is-active { background: var(--surface-1); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12); color: var(--text-primary); }
+			.htit-updated { color: var(--text-secondary); font-size: 0.8rem; margin-left: auto; }
+			.htit-tiles { display: grid; gap: 0.75rem; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 1.5rem; }
+			.htit-tile { background: var(--surface-1); border: 1px solid var(--line); border-radius: 0.9rem; padding: 0.85rem 1rem; }
+			.htit-tile-label { color: var(--text-secondary); font-size: 0.8rem; font-weight: 600; }
+			.htit-tile-value { color: var(--text-primary); font-size: 1.6rem; font-weight: 700; line-height: 1.2; margin-top: 0.2rem; }
+			.htit-tile-sub { color: var(--text-secondary); font-size: 0.8rem; }
+			.htit-key { border-radius: 3px; display: inline-block; height: 0.7rem; margin-right: 0.3rem; vertical-align: baseline; width: 0.7rem; }
+			.htit-key.in { background: var(--series-in); }
+			.htit-key.out { background: var(--series-out); }
+			.htit-key.cur { background: var(--series-cur); }
+			.htit-key.prev { background: var(--series-prev); }
+			.htit-up { color: #00855f; font-weight: 700; }
+			.htit-down { color: #c0392b; font-weight: 700; }
+			.htit-table tr.is-total td { border-top: 2px solid var(--line); font-weight: 700; }
+			.htit-toolbar { align-items: center; display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; margin-bottom: 0.75rem; }
+			.htit-nav { align-items: center; display: inline-flex; gap: 0.35rem; }
+			.htit-nav button {
+				background: var(--surface-2); border: 1px solid var(--line); border-radius: 0.6rem; box-shadow: none; color: var(--text-primary);
+				cursor: pointer; font-size: 0.9rem; height: 2rem; line-height: 1; padding: 0 0.7rem;
+			}
+			.htit-nav span { font-weight: 700; min-width: 7.5rem; text-align: center; }
+			.htit-legend { color: var(--text-secondary); display: flex; font-size: 0.85rem; gap: 1rem; }
+			.htit-chart { position: relative; }
+			.htit-chart svg { display: block; height: auto; width: 100%; }
+			.htit-chart .axis text { fill: var(--text-secondary); font-size: 11px; }
+			.htit-chart path { pointer-events: none; }
+			.htit-chart .gridline { stroke: var(--grid); stroke-width: 1; }
+			.htit-chart .hit { cursor: pointer; fill: transparent; }
+			.htit-chart .hit:hover, .htit-chart .hit.is-selected { fill: rgba(15, 23, 42, 0.05); }
+			.htit-tooltip {
+				background: #1c1e21; border-radius: 0.5rem; color: #fff; font-size: 0.8rem; line-height: 1.4; opacity: 0;
+				padding: 0.45rem 0.6rem; pointer-events: none; position: absolute; transition: opacity 0.1s; white-space: nowrap; z-index: 2;
+			}
+			.htit-tooltip.is-visible { opacity: 1; }
+			.htit-tooltip strong { color: #fff; }
+			.htit-table-wrap { overflow-x: auto; }
+			.htit-table { border-collapse: collapse; font-size: 0.88rem; margin: 0; width: 100%; }
+			.htit-table th, .htit-table td { border-bottom: 1px solid var(--grid); padding: 0.45rem 0.6rem; text-align: right; white-space: nowrap; }
+			.htit-table th:first-child, .htit-table td:first-child { text-align: left; }
+			.htit-table th { color: var(--text-secondary); font-size: 0.78rem; font-weight: 700; }
+			.htit-table td.text { text-align: left; white-space: normal; }
+			.htit-table tbody tr:hover { background: var(--surface-2); }
+			.htit-bar { background: var(--series-in); border-radius: 0 4px 4px 0; display: inline-block; height: 0.55rem; margin-left: 0.5rem; vertical-align: middle; }
+			.htit-day-detail { margin-top: 1rem; }
+			.htit-day-detail h3 { font-size: 1rem; margin: 0 0 0.5rem 0; }
+			.htit-muted { color: var(--text-secondary); font-size: 0.85rem; }
+			.htit-badge { background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; color: var(--text-secondary); font-size: 0.72rem; padding: 0.05rem 0.45rem; }
+			details.htit-details summary { color: var(--text-secondary); cursor: pointer; font-size: 0.85rem; margin-top: 0.75rem; }
+			.htit-note { color: var(--text-secondary); font-size: 0.82rem; }
+			.htit-note p { margin: 0 0 0.5rem 0; }
+			@media screen and (max-width: 736px) {
+				.htit-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+				.htit-updated { margin-left: 0; width: 100%; }
+			}
+		</style>
+	</head>
+	<body class="is-preload site-page">
+		<div id="wrapper">
+			<div id="main">
+				<div class="inner">
+					<header id="header">
+						<div class="logo">
+							<a href="../index.html"><strong>🏠 xyz</strong></a>:
+							» <a href="../ung-dung-nang-suat/01_sub_dau-tu-chung-khoan/index.html"><strong>Đầu tư chứng khoán</strong></a>
+							» <strong>Chuyến bay SGN tại Đà Nẵng</strong>
+						</div>
+						<ul class="icons">
+							<li><a href="https://facebook.com/KhoaHoc.xyz" class="icon brands fa-facebook-f"><span class="label">Facebook</span></a></li>
+							<li><a href="../lich-am-duong/index.html" class="icon solid fa-calendar-alt"> » lịch âm<span class="label">Lịch âm dương</span></a></li>
+						</ul>
+					</header>
+					<section class="viz-root">
+						<p class="htit-intro">Số chuyến bay <strong>hạ cánh</strong> tại sân bay Đà Nẵng (DAD) do <strong>SAGS</strong> (Công ty CP Phục vụ Mặt đất Sài Gòn, mã SGN) phục vụ mặt đất, theo ngày, tháng, quý. Mỗi chuyến hạ cánh là một lượt quay đầu (turnaround) mà đơn vị handling phục vụ.</p>
+						<div class="htit-tabs" role="tablist" id="tabs">
+							<button type="button" role="tab" data-tab="all">Tất cả</button>
+							<button type="button" role="tab" data-tab="2">Quốc tế (T2)</button>
+							<button type="button" role="tab" data-tab="1">Nội địa (T1)</button>
+						</div>
+
+						<div class="htit-filters">
+							<div class="htit-seg" role="group" aria-label="Đơn vị phục vụ" id="filter-handler">
+								<button type="button" data-h="SAGS" class="is-active">SAGS (SGN)</button>
+								<button type="button" data-h="VIAGS">VIAGS</button>
+								<button type="button" data-h="ALL">Toàn sân bay</button>
+							</div>
+							<span class="htit-updated" id="updated-at">Đang tải dữ liệu…</span>
+						</div>
+
+						<div class="htit-tiles" id="tiles"></div>
+
+						<div class="htit-card">
+							<div class="htit-toolbar">
+								<h2>So sánh cùng kỳ</h2>
+								<div class="htit-nav">
+									<button type="button" id="yoy-prev" aria-label="Năm trước">&larr;</button>
+									<span id="yoy-label"></span>
+									<button type="button" id="yoy-next" aria-label="Năm sau">&rarr;</button>
+								</div>
+								<div class="htit-legend" id="yoy-legend"></div>
+							</div>
+							<p class="htit-muted" style="margin-bottom:0.5rem">Số chuyến hạ cánh theo tháng, năm nay so với năm trước. Tháng đang chạy so với cùng số ngày của năm trước.</p>
+							<p class="htit-muted" id="yoy-coverage" style="margin-bottom:0.5rem"></p>
+							<div class="htit-chart" id="yoy-chart"><div class="htit-tooltip" id="yoy-tooltip"></div></div>
+							<div class="htit-table-wrap" id="yoy-table" style="margin-top:0.75rem"></div>
+						</div>
+
+						<div class="htit-card">
+							<div class="htit-toolbar">
+								<h2>Theo ngày</h2>
+								<div class="htit-nav">
+									<button type="button" id="month-prev" aria-label="Tháng trước">&larr;</button>
+									<span id="month-label"></span>
+									<button type="button" id="month-next" aria-label="Tháng sau">&rarr;</button>
+								</div>
+								<div class="htit-legend"><span><i class="htit-key in"></i>Quốc tế</span><span><i class="htit-key out"></i>Nội địa</span></div>
+							</div>
+							<div class="htit-chart" id="daily-chart"><div class="htit-tooltip" id="tooltip"></div></div>
+							<p class="htit-muted">Bấm vào một ngày để xem danh sách chuyến bay.</p>
+							<div class="htit-day-detail" id="day-detail"></div>
+						</div>
+
+						<div class="htit-card">
+							<h2 id="airline-title">Theo hãng bay</h2>
+							<div class="htit-table-wrap" id="airline-table"></div>
+						</div>
+
+						<div class="htit-card">
+							<h2>Tổng hợp theo tháng</h2>
+							<div class="htit-table-wrap" id="monthly-table"></div>
+						</div>
+
+						<div class="htit-card">
+							<h2>Tổng hợp theo quý</h2>
+							<div class="htit-table-wrap" id="quarterly-table"></div>
+						</div>
+
+						<div class="htit-note">
+							<p><strong>Cách đếm:</strong> mỗi chuyến bay <em>hạ cánh</em> (arrival) tại DAD là một lượt, tính theo ngày giờ dự kiến (scheduled) trên bảng thông tin chuyến bay của sân bay, giờ Việt Nam. Chuyến bị hủy (Cancelled) không tính. Chuyến chưa tới trong ngày hôm nay vẫn được tính nếu chưa bị hủy.</p>
+							<p><strong>Quốc tế / Nội địa:</strong> theo nhà ga: T2 là nhà ga quốc tế, T1 là nhà ga quốc nội. Ở Đà Nẵng, khách quốc tế phần lớn là khách du lịch (Hàn Quốc, Đài Loan, Đông Nam Á…).</p>
+							<p><strong>SAGS hay VIAGS:</strong> sân bay không ghi đơn vị phục vụ trên từng chuyến. Trang này gán theo hãng bay, dựa vào mục "Ground handling Contact" trên trang <a href="https://danangairport.vn/flights-airline-informations" rel="noopener" target="_blank">Airline information</a> của sân bay, cộng một số chỉnh tay theo tin của <a href="https://sags.vn/internalnews-page01.html" rel="noopener" target="_blank">SAGS</a> (Air Premia, Thai Lion Air). Bảng gán áp dụng cho cả dữ liệu cũ, nên nếu một hãng đổi đơn vị phục vụ giữa chừng thì số tháng cũ có thể lệch. Lưu ý: Vietjet (khoảng 1/3 số chuyến SAGS ở đây) đã tự làm ground handling tại Tân Sơn Nhất từ 04/2025; sân bay Đà Nẵng vẫn ghi SAGS là đơn vị phục vụ Vietjet, nhưng điều này chưa được xác nhận từ nguồn khác.</p>
+							<p><strong>Nguồn:</strong> <a href="https://danangairport.vn/flights-flight-status-arrival" rel="noopener" target="_blank">Cảng HKQT Đà Nẵng, Flight status (Arrival)</a>, có dữ liệu từ khoảng tháng 01/2025, cập nhật tự động mỗi ngày. Số liệu mang tính tham khảo, không phải khuyến nghị đầu tư.</p>
+						</div>
+					</section>
+				</div>
+			</div>
+			<div id="sidebar">
+				<div class="inner">
+					<section id="sidebar-quote" class="alt" data-quotes-root="../data/tinh-hoa-nhan-loai/quotes" data-quotes-page="../tinh-hoa-nhan-loai/index.html">
+						<div class="sidebar-quote-shell">
+							<div class="sidebar-quote-body">
+								<p class="sidebar-quote-status"></p>
+							</div>
+						</div>
+					</section>
+
+					<nav id="menu">
+						<header class="major">
+							<h2>Menu</h2>
+						</header>
+						<ul>
+							<li><a href="../index.html">🏠 xyz</a></li>
+							<li><a href="../khoa-hoc/index.html">🔭 Khoa học</a></li>
+							<li><a href="../kinh-te-hoc/index.html">💰 Kinh tế học</a></li>
+							<li><a href="../tam-ly-hoc/index.html">🧠 Tâm lý học</a></li>
+							<li>
+								<a href="../triet-hoc/index.html" class="opener">🏛 Triết học</a>
+								<ul>
+									<li><a href="../triet-hoc/01_sub_phuong-dong/index.html">Phương Đông</a></li>
+									<li><a href="../triet-hoc/01_sub_phuong-tay/index.html">Phương Tây</a></li>
+									<li><a href="../triet-hoc/01_sub_tho-viet-nam/index.html">Thơ việt nam</a></li>
+									<li><a href="../triet-hoc/01_sub_tho-nuoc-ngoai/index.html">Thơ nước ngoài</a></li>
+								</ul>
+							</li>
+							<li><a href="../tinh-hoa-nhan-loai/index.html">🧭 Tinh hoa - nhân loại</a></li>
+							<li>
+								<a href="../tu-sach-nen-tang/index.html" class="opener">📚 Tủ sách - nền tảng</a>
+								<ul>
+									<li><a href="../tu-sach-nen-tang/01_sub_sach-khoa-hoc/index.html">sách Khoa học</a></li>
+									<li><a href="../tu-sach-nen-tang/01_sub_sach-kinh-te-hoc/index.html">sách Kinh tế học</a></li>
+									<li><a href="../tu-sach-nen-tang/01_sub_sach-tam-ly-hoc/index.html">sách Tâm lý học</a></li>
+									<li><a href="../tu-sach-nen-tang/01_sub_sach-triet-hoc/index.html">sách Triết học</a></li>
+									<li><a href="../tu-sach-nen-tang/01_sub_sach-xyz/index.html">sách xyz</a></li>
+								</ul>
+							</li>
+							<li><a href="../ung-dung-nang-suat/index.html">📱 Ứng dụng - năng suất</a></li>
+						</ul>
+					</nav>
+
+					<!-- Footer -->
+					<footer id="footer">
+						<section class="sidebar-donate" aria-labelledby="sidebar-donate-title">
+							<p id="sidebar-donate-title">☕ mời tác giả ly coffee 🍫 donate</p>
+							<a href="https://me.momo.vn/EbIwTJsRi4upuBsVUjfKF8" aria-label="Tài trợ cho Khoahoc.xyz qua MoMo">
+								<img src="../content/home-xyz/01_images/qr_momo_vietqr_napas.png" alt="Mã QR tài trợ Khoahoc.xyz qua MoMo, VietQR và NAPAS" loading="lazy" />
+							</a>
+						</section>
+						<p class="copyright">Copyright &copy; <a href="https://facebook.com/KhoaHoc.xyz">Khoahoc.xyz</a></p>
+					</footer>
+				</div>
+			</div>
+		</div>
+
+		<script src="../assets/js/jquery.min.js"></script>
+		<script src="../assets/js/browser.min.js"></script>
+		<script src="../assets/js/breakpoints.min.js"></script>
+		<script src="../assets/js/util.js"></script>
+		<script src="../assets/js/main.js"></script>
+		<script>
+			(function () {
+				var ROOT = '../data/dad/';
+				var state = { flights: [], tab: 'all', handler: 'SAGS', viewYear: 0, viewMonth: 0, selectedDay: null, yoyYear: 0, firstMonth: '', updated: '' };
+				var $ = function (id) { return document.getElementById(id); };
+				var nf = new Intl.NumberFormat('vi-VN');
+				var HANDLER_LABEL = { SAGS: 'SAGS (SGN)', VIAGS: 'VIAGS', ALL: 'Toàn sân bay' };
+
+				function esc(s) {
+					return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+						return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+					});
+				}
+				function pad(n) { return n < 10 ? '0' + n : '' + n; }
+				function quarterOf(k) { return k.slice(0, 4) + '-Q' + (Math.floor((+k.slice(5, 7) - 1) / 3) + 1); }
+				function vnNow() { return new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 16).replace('T', ' '); }
+				function pctTxt(a, b) { return b ? (100 * a / b).toFixed(1).replace('.', ',') + '%' : '–'; }
+				function growth(cur, prev) {
+					if (!prev) return '<span class="htit-muted">–</span>';
+					var p = 100 * (cur - prev) / prev;
+					return '<span class="' + (p >= 0 ? 'htit-up' : 'htit-down') + '">' + (p >= 0 ? '+' : '') + p.toFixed(1).replace('.', ',') + '%</span>';
+				}
+
+				// Flights of the current tab (terminal), any handler.
+				function tabFlights() {
+					if (state.tab === 'all') return state.flights;
+					return state.flights.filter(function (f) { return f.t === state.tab; });
+				}
+				function byHandler(list) {
+					if (state.handler === 'ALL') return list;
+					return list.filter(function (f) { return f.handler === state.handler; });
+				}
+				function countBy(list, keyFn) {
+					var out = {};
+					list.forEach(function (f) {
+						var k = keyFn(f);
+						var o = out[k] || (out[k] = { n: 0, intl: 0, dom: 0 });
+						o.n++;
+						if (f.t === '2') o.intl++; else o.dom++;
+					});
+					return out;
+				}
+				function niceMax(v) {
+					if (v <= 5) return 5;
+					var step = Math.pow(10, Math.floor(Math.log10(v)));
+					var m = v / step;
+					if (m <= 1) m = 1; else if (m <= 2) m = 2; else if (m <= 2.5 && step >= 10) m = 2.5; else if (m <= 5) m = 5; else m = 10;
+					return m * step;
+				}
+				function barPath(x, bw, v, max, T, ph) {
+					if (!v) return '';
+					var h = ph * v / max, yTop = T + ph - h, r = Math.min(4, bw / 2, h);
+					return 'M' + x + ',' + (T + ph) + 'V' + (yTop + r) + 'Q' + x + ',' + yTop + ' ' + (x + r) + ',' + yTop +
+						'H' + (x + bw - r) + 'Q' + (x + bw) + ',' + yTop + ' ' + (x + bw) + ',' + (yTop + r) + 'V' + (T + ph) + 'Z';
+				}
+				function attachTip(chart, tip, rows, html, onClick) {
+					chart.querySelectorAll('.hit').forEach(function (el) {
+						var r = rows[+el.getAttribute('data-idx')];
+						el.addEventListener('mousemove', function (ev) {
+							var box = chart.getBoundingClientRect();
+							tip.innerHTML = html(r);
+							var x = ev.clientX - box.left + 12;
+							if (x + 170 > box.width) x = ev.clientX - box.left - 170;
+							tip.style.left = x + 'px';
+							tip.style.top = (ev.clientY - box.top - 10) + 'px';
+							tip.classList.add('is-visible');
+						});
+						el.addEventListener('mouseleave', function () { tip.classList.remove('is-visible'); });
+						if (onClick) el.addEventListener('click', function () { onClick(r); });
+					});
+				}
+
+				function renderTiles(list, all) {
+					var now = vnNow(), d = now.slice(0, 10), m = now.slice(0, 7), q = quarterOf(now), y = now.slice(0, 4);
+					var defs = [
+						['Hôm nay ' + d.slice(8, 10) + '/' + d.slice(5, 7), function (f) { return f.date === d; }],
+						['Tháng ' + (+m.slice(5, 7)) + '/' + y, function (f) { return f.date.slice(0, 7) === m; }],
+						['Quý ' + q.slice(-1) + '/' + y, function (f) { return quarterOf(f.date) === q; }],
+						['Năm ' + y, function (f) { return f.date.slice(0, 4) === y; }]
+					];
+					$('tiles').innerHTML = defs.map(function (t) {
+						var a = list.filter(t[1]), tot = all.filter(t[1]).length;
+						var intl = a.filter(function (f) { return f.t === '2'; }).length;
+						var sub = state.handler === 'ALL' ? nf.format(intl) + ' quốc tế · ' + nf.format(a.length - intl) + ' nội địa'
+							: pctTxt(a.length, tot) + ' toàn sân bay · ' + nf.format(intl) + ' quốc tế';
+						return '<div class="htit-tile"><div class="htit-tile-label">' + t[0] + '</div>' +
+							'<div class="htit-tile-value">' + nf.format(a.length) + ' <span class="htit-tile-sub">chuyến</span></div>' +
+							'<div class="htit-tile-sub">' + sub + '</div></div>';
+					}).join('');
+				}
+
+				function renderYoY(list) {
+					var y = state.yoyYear, py = y - 1, now = vnNow(), curMonth = now.slice(0, 7), today = +now.slice(8, 10);
+					$('yoy-label').textContent = y + ' so với ' + py;
+					$('yoy-legend').innerHTML = '<span><i class="htit-key cur"></i>' + y + '</span><span><i class="htit-key prev"></i>' + py + '</span>';
+					var months = countBy(list, function (f) { return f.date.slice(0, 7); });
+					var rows = [];
+					for (var mo = 1; mo <= 12; mo++) {
+						var ck = y + '-' + pad(mo), pk = py + '-' + pad(mo);
+						var hasCur = ck <= curMonth && ck >= state.firstMonth, hasPrev = pk >= state.firstMonth;
+						var cur = hasCur ? (months[ck] || { n: 0 }).n : null, prev = hasPrev ? (months[pk] || { n: 0 }).n : null;
+						var partial = ck === curMonth;
+						if (partial && hasPrev) {
+							prev = list.filter(function (f) { return f.date.slice(0, 7) === pk && +f.date.slice(8, 10) <= today; }).length;
+						}
+						rows.push({ m: mo, cur: cur, prev: prev, partial: partial });
+					}
+					$('yoy-coverage').textContent = state.firstMonth > (py + '-01') ? 'Dữ liệu bắt đầu từ tháng ' + (+state.firstMonth.slice(5, 7)) + '/' + state.firstMonth.slice(0, 4) + ', các tháng trước đó để trống.' : '';
+					var max = niceMax(Math.max.apply(null, rows.map(function (r) { return Math.max(r.cur || 0, r.prev || 0); }).concat([1])));
+					var W = Math.max(320, Math.round($('yoy-chart').clientWidth || 900)), H = W < 600 ? 220 : 260, L = 40, R = 8, T = 10, B = 26;
+					var pw = W - L - R, ph = H - T - B, slot = pw / 12, bw = Math.max(4, Math.min(22, (slot * 0.8 - 2) / 2)), svg = [];
+					svg.push('<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Số chuyến bay theo tháng, ' + y + ' so với ' + py + '"><g class="axis">');
+					for (var t = 0; t <= 5; t++) {
+						var yy = T + ph - ph * t / 5;
+						svg.push('<line class="gridline" x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '"/>');
+						svg.push('<text x="' + (L - 6) + '" y="' + (yy + 4) + '" text-anchor="end">' + nf.format(Math.round(max * t / 5)) + '</text>');
+					}
+					rows.forEach(function (r, i) { svg.push('<text x="' + (L + slot * i + slot / 2) + '" y="' + (H - 8) + '" text-anchor="middle">T' + r.m + '</text>'); });
+					svg.push('</g>');
+					rows.forEach(function (r, i) { svg.push('<rect class="hit" data-idx="' + i + '" x="' + (L + slot * i) + '" y="' + T + '" width="' + slot + '" height="' + ph + '"/>'); });
+					rows.forEach(function (r, i) {
+						var cx = L + slot * i + slot / 2;
+						svg.push('<path fill="var(--series-prev)" d="' + barPath(cx - bw - 1, bw, r.prev, max, T, ph) + '"/>');
+						svg.push('<path fill="var(--series-cur)" d="' + barPath(cx + 1, bw, r.cur, max, T, ph) + '"/>');
+					});
+					svg.push('</svg>');
+					var chart = $('yoy-chart'), tip = $('yoy-tooltip');
+					chart.innerHTML = svg.join(''); chart.appendChild(tip);
+					attachTip(chart, tip, rows, function (r) {
+						return '<strong>Tháng ' + r.m + (r.partial ? ' (đến ngày ' + today + ')' : '') + '</strong><br>' +
+							'<i class="htit-key cur"></i>' + y + ': ' + (r.cur == null ? '–' : nf.format(r.cur)) + '<br>' +
+							'<i class="htit-key prev"></i>' + py + ': ' + (r.prev == null ? '–' : nf.format(r.prev));
+					});
+					var sc = 0, sp = 0;
+					rows.forEach(function (r) { if (r.cur != null && r.prev != null && !r.partial) { sc += r.cur; sp += r.prev; } });
+					$('yoy-table').innerHTML = '<table class="htit-table"><thead><tr><th>Tháng</th><th>' + py + '</th><th>' + y + '</th><th>Tăng/giảm</th></tr></thead><tbody>' +
+						rows.filter(function (r) { return r.cur != null || r.prev != null; }).map(function (r) {
+							return '<tr><td>T' + r.m + (r.partial ? ' <span class="htit-badge">đến ngày ' + today + '</span>' : '') + '</td><td>' + (r.prev == null ? '–' : nf.format(r.prev)) +
+								'</td><td>' + (r.cur == null ? '–' : nf.format(r.cur)) + '</td><td>' + (r.cur != null && r.prev != null ? growth(r.cur, r.prev) : '–') + '</td></tr>';
+						}).join('') +
+						'<tr class="is-total"><td>Lũy kế tháng đủ</td><td>' + nf.format(sp) + '</td><td>' + nf.format(sc) + '</td><td>' + growth(sc, sp) + '</td></tr></tbody></table>';
+				}
+
+				function renderDaily(list) {
+					var y = state.viewYear, mo = state.viewMonth, prefix = y + '-' + pad(mo);
+					$('month-label').textContent = 'Tháng ' + mo + '/' + y;
+					var days = new Date(y, mo, 0).getDate(), counts = countBy(list, function (f) { return f.date; }), rows = [];
+					for (var i = 1; i <= days; i++) {
+						var k = prefix + '-' + pad(i), c = counts[k] || { n: 0, intl: 0, dom: 0 };
+						rows.push({ day: i, key: k, intl: c.intl, dom: c.dom, n: c.n });
+					}
+					var max = niceMax(Math.max.apply(null, rows.map(function (r) { return Math.max(r.intl, r.dom); }).concat([1])));
+					var W = Math.max(320, Math.round($('daily-chart').clientWidth || 900)), H = W < 600 ? 220 : 260, L = 32, R = 8, T = 10, B = 26;
+					var pw = W - L - R, ph = H - T - B, slot = pw / days, bw = Math.max(2, Math.min(12, (slot * 0.8 - 2) / 2)), svg = [];
+					svg.push('<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Số chuyến bay theo ngày, ' + $('month-label').textContent + '"><g class="axis">');
+					for (var t = 0; t <= 5; t++) {
+						var yy = T + ph - ph * t / 5;
+						svg.push('<line class="gridline" x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '"/>');
+						svg.push('<text x="' + (L - 6) + '" y="' + (yy + 4) + '" text-anchor="end">' + Math.round(max * t / 5) + '</text>');
+					}
+					rows.forEach(function (r, idx) {
+						var every = slot < 14 ? 5 : (slot < 24 ? 2 : 1);
+						if (r.day !== 1 && r.day % every !== (every === 2 ? 1 : 0)) return;
+						svg.push('<text x="' + (L + slot * idx + slot / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + r.day + '</text>');
+					});
+					svg.push('</g>');
+					rows.forEach(function (r, idx) {
+						svg.push('<rect class="hit' + (state.selectedDay === r.key ? ' is-selected' : '') + '" data-idx="' + idx + '" x="' + (L + slot * idx) + '" y="' + T + '" width="' + slot + '" height="' + ph + '"/>');
+					});
+					rows.forEach(function (r, idx) {
+						var cx = L + slot * idx + slot / 2;
+						svg.push('<path fill="var(--series-in)" d="' + barPath(cx - bw - 1, bw, r.intl, max, T, ph) + '"/>');
+						svg.push('<path fill="var(--series-out)" d="' + barPath(cx + 1, bw, r.dom, max, T, ph) + '"/>');
+					});
+					svg.push('</svg>');
+					var chart = $('daily-chart'), tip = $('tooltip');
+					chart.innerHTML = svg.join(''); chart.appendChild(tip);
+					attachTip(chart, tip, rows, function (r) {
+						return '<strong>' + pad(r.day) + '/' + pad(mo) + '/' + y + ': ' + r.n + ' chuyến</strong><br>' +
+							'<i class="htit-key in"></i>Quốc tế: ' + r.intl + '<br><i class="htit-key out"></i>Nội địa: ' + r.dom;
+					}, function (r) { state.selectedDay = r.key; renderDaily(list); });
+					renderDayDetail(list);
+				}
+
+				function renderDayDetail(list) {
+					var k = state.selectedDay;
+					if (!k || k.slice(0, 7) !== state.viewYear + '-' + pad(state.viewMonth)) { $('day-detail').innerHTML = ''; return; }
+					var day = list.filter(function (f) { return f.date === k; }).sort(function (a, b) { return a.sched < b.sched ? -1 : 1; });
+					var head = '<h3>Ngày ' + k.slice(8, 10) + '/' + k.slice(5, 7) + '/' + k.slice(0, 4) + ': ' + day.length + ' chuyến hạ cánh</h3>';
+					if (!day.length) { $('day-detail').innerHTML = head + '<p class="htit-muted">Không có chuyến.</p>'; return; }
+					$('day-detail').innerHTML = head + '<div class="htit-table-wrap"><table class="htit-table"><thead><tr><th>Dự kiến</th><th>Thực tế</th><th>Từ</th><th>Chuyến bay</th><th>Hãng</th><th>Ga</th><th>Phục vụ</th><th>Trạng thái</th></tr></thead><tbody>' +
+						day.map(function (f) {
+							return '<tr><td>' + esc(f.sched) + '</td><td>' + esc(f.actual || '') + '</td><td>' + esc(f.from) + '</td><td>' + esc(f.flight) + '</td><td class="text">' + esc(f.airline) +
+								'</td><td>T' + esc(f.t) + '</td><td><span class="htit-badge">' + esc(f.handler || '?') + '</span></td><td>' + esc(f.status) + '</td></tr>';
+						}).join('') + '</tbody></table></div>';
+				}
+
+				function renderAirlines(list) {
+					var prefix = state.viewYear + '-' + pad(state.viewMonth);
+					$('airline-title').textContent = 'Theo hãng bay, tháng ' + state.viewMonth + '/' + state.viewYear;
+					var by = {};
+					list.forEach(function (f) {
+						if (f.date.slice(0, 7) !== prefix) return;
+						var o = by[f.code] || (by[f.code] = { code: f.code, name: f.airline, handler: f.handler, intl: 0, dom: 0 });
+						if (f.t === '2') o.intl++; else o.dom++;
+					});
+					var rows = Object.keys(by).map(function (k) { var o = by[k]; o.n = o.intl + o.dom; return o; }).sort(function (a, b) { return b.n - a.n; });
+					if (!rows.length) { $('airline-table').innerHTML = '<p class="htit-muted">Không có dữ liệu.</p>'; return; }
+					var max = rows[0].n, total = rows.reduce(function (s, r) { return s + r.n; }, 0);
+					$('airline-table').innerHTML = '<table class="htit-table"><thead><tr><th>Hãng</th><th>Mã</th><th>Phục vụ</th><th>Quốc tế</th><th>Nội địa</th><th>Tổng</th><th>Tỷ trọng</th></tr></thead><tbody>' +
+						rows.map(function (r) {
+							return '<tr><td class="text">' + esc(r.name) + '</td><td>' + esc(r.code) + '</td><td><span class="htit-badge">' + esc(r.handler || '?') + '</span></td><td>' + r.intl + '</td><td>' + r.dom +
+								'</td><td>' + r.n + '<i class="htit-bar" style="width:' + Math.max(2, Math.round(60 * r.n / max)) + 'px"></i></td><td>' + pctTxt(r.n, total) + '</td></tr>';
+						}).join('') + '<tr class="is-total"><td>Tổng</td><td></td><td></td><td>' + rows.reduce(function (s, r) { return s + r.intl; }, 0) + '</td><td>' +
+						rows.reduce(function (s, r) { return s + r.dom; }, 0) + '</td><td>' + total + '</td><td></td></tr></tbody></table>';
+				}
+
+				function renderPeriodTable(id, list, all, keyFn, label) {
+					var c = countBy(list, keyFn), a = countBy(all, keyFn);
+					var keys = Object.keys(a).sort().reverse();
+					var showShare = state.handler !== 'ALL';
+					$(id).innerHTML = '<table class="htit-table"><thead><tr><th>' + label + '</th><th>Quốc tế</th><th>Nội địa</th><th>Tổng</th>' +
+						(showShare ? '<th>Toàn sân bay</th><th>Thị phần</th>' : '') + '</tr></thead><tbody>' +
+						keys.map(function (k) {
+							var o = c[k] || { n: 0, intl: 0, dom: 0 };
+							return '<tr><td>' + label.charAt(0) + ' ' + (k.indexOf('Q') > 0 ? k.slice(-1) + '/' + k.slice(0, 4) : (+k.slice(5, 7)) + '/' + k.slice(0, 4)) + '</td><td>' + nf.format(o.intl) + '</td><td>' + nf.format(o.dom) +
+								'</td><td><strong>' + nf.format(o.n) + '</strong></td>' + (showShare ? '<td>' + nf.format(a[k].n) + '</td><td>' + pctTxt(o.n, a[k].n) + '</td>' : '') + '</tr>';
+						}).join('') + '</tbody></table>';
+				}
+
+				function render() {
+					var all = tabFlights(), list = byHandler(all);
+					document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-tab') === state.tab); });
+					document.querySelectorAll('#filter-handler button').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-h') === state.handler); });
+					$('updated-at').textContent = 'Cập nhật: ' + state.updated + ' · ' + nf.format(state.flights.length) + ' chuyến từ ' + (+state.firstMonth.slice(5, 7)) + '/' + state.firstMonth.slice(0, 4);
+					renderTiles(list, all);
+					renderYoY(list);
+					renderDaily(list);
+					renderAirlines(list);
+					renderPeriodTable('monthly-table', list, all, function (f) { return f.date.slice(0, 7); }, 'Tháng');
+					renderPeriodTable('quarterly-table', list, all, function (f) { return quarterOf(f.date); }, 'Quý');
+				}
+
+				document.querySelectorAll('#tabs button').forEach(function (b) {
+					b.addEventListener('click', function () { state.tab = b.getAttribute('data-tab'); render(); });
+				});
+				document.querySelectorAll('#filter-handler button').forEach(function (b) {
+					b.addEventListener('click', function () { state.handler = b.getAttribute('data-h'); render(); });
+				});
+				function shiftMonth(d) {
+					var m = state.viewMonth + d, y = state.viewYear;
+					if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; }
+					state.viewMonth = m; state.viewYear = y; render();
+				}
+				$('month-prev').addEventListener('click', function () { shiftMonth(-1); });
+				$('month-next').addEventListener('click', function () { shiftMonth(1); });
+				$('yoy-prev').addEventListener('click', function () { state.yoyYear--; render(); });
+				$('yoy-next').addEventListener('click', function () { state.yoyYear++; render(); });
+				var resizeTimer;
+				window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(render, 200); });
+
+				function getJSON(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }); }
+				Promise.all([getJSON(ROOT + 'index.json'), getJSON(ROOT + 'airlines.json'), getJSON(ROOT + 'handler-overrides.json').catch(function () { return {}; })]).then(function (res) {
+					var idx = res[0], airlines = res[1], over = res[2];
+					state.updated = idx.updated || '';
+					state.firstMonth = (idx.months || [])[0] || '';
+					return Promise.all((idx.months || []).map(function (m) { return getJSON(ROOT + 'arrivals/' + m + '.json'); })).then(function (parts) {
+						var flights = [];
+						parts.forEach(function (p) {
+							var ci = {}; p.cols.forEach(function (c, i) { ci[c] = i; });
+							p.rows.forEach(function (r) {
+								var status = r[ci.status] || '';
+								if (/cancel/i.test(status)) return;
+								var code = String(r[ci.flight] || '').slice(0, 2);
+								var h = (over[code] && over[code].handler) || (airlines[code] && airlines[code].handler) || '';
+								flights.push({ date: r[ci.date], sched: r[ci.sched], actual: r[ci.actual], from: r[ci.from], flight: r[ci.flight], airline: r[ci.airline],
+									t: String(r[ci.terminal]).trim() === '2' ? '2' : '1', status: status, code: code, handler: h });
+							});
+						});
+						state.flights = flights;
+						var now = vnNow();
+						state.viewYear = +now.slice(0, 4); state.viewMonth = +now.slice(5, 7);
+						state.selectedDay = now.slice(0, 10); state.yoyYear = +now.slice(0, 4);
+						render();
+					});
+				}).catch(function () { $('updated-at').textContent = 'Không tải được dữ liệu.'; });
+			})();
+		</script>
+	</body>
+</html>
