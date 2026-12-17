@@ -1,0 +1,10 @@
+1 https://danangairport.vn/manifest.json
+2 https://danangairport.vn/vnkThemes/js/embedmap.js
+3 https://danangairport.vn/vnkthemes/bole/assets/js/bootstrap.bundle.min.js
+4 https://danangairport.vn/vnkthemes/bole/assets/js/custom.min.js?v1
+5 https://danangairport.vn/vnkthemes/bole/assets/js/jquery.magnific-popup.min.js
+6 https://danangairport.vn/vnkthemes/bole/assets/js/jquery.min.js
+7 https://danangairport.vn/vnkthemes/bole/assets/js/owl.carousel.min.js
+8 https://cdn.fchat.vn/assets/embed/webchat.js?id=677bd4e327254eaddc0d0c52
+9 https://chatbot.ahtcorp.vn/embed.min.js
+10 https://code.jquery.com/jquery-3.7.1.min.js
