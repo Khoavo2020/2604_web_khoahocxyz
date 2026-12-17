@@ -138,25 +138,6 @@
 
 						<div class="htit-card">
 							<div class="htit-toolbar">
-								<h2>Theo ngày</h2>
-								<div class="htit-nav">
-									<button type="button" id="month-prev" aria-label="Tháng trước">&larr;</button>
-									<span id="month-label"></span>
-									<button type="button" id="month-next" aria-label="Tháng sau">&rarr;</button>
-								</div>
-								<div class="htit-legend"><span><i class="htit-key in"></i>Vào</span><span><i class="htit-key out"></i>Ra</span></div>
-							</div>
-							<div class="htit-chart" id="daily-chart"><div class="htit-tooltip" id="tooltip"></div></div>
-							<p class="htit-muted">Bấm vào một ngày để xem danh sách tàu.</p>
-							<div class="htit-day-detail" id="day-detail"></div>
-							<details class="htit-details">
-								<summary>Xem dạng bảng</summary>
-								<div class="htit-table-wrap" id="daily-table"></div>
-							</details>
-						</div>
-
-						<div class="htit-card">
-							<div class="htit-toolbar">
 								<h2>So sánh cùng kỳ</h2>
 								<div class="htit-seg" role="group" aria-label="Chỉ số" id="yoy-measure">
 									<button type="button" data-measure="calls" class="is-active">Lượt tàu</button>
@@ -176,6 +157,25 @@
 						</div>
 
 						<div class="htit-card">
+							<div class="htit-toolbar">
+								<h2>Theo ngày</h2>
+								<div class="htit-nav">
+									<button type="button" id="month-prev" aria-label="Tháng trước">&larr;</button>
+									<span id="month-label"></span>
+									<button type="button" id="month-next" aria-label="Tháng sau">&rarr;</button>
+								</div>
+								<div class="htit-legend"><span><i class="htit-key in"></i>Vào</span><span><i class="htit-key out"></i>Ra</span></div>
+							</div>
+							<div class="htit-chart" id="daily-chart"><div class="htit-tooltip" id="tooltip"></div></div>
+							<p class="htit-muted">Bấm vào một ngày để xem danh sách tàu.</p>
+							<div class="htit-day-detail" id="day-detail"></div>
+							<details class="htit-details">
+								<summary>Xem dạng bảng</summary>
+								<div class="htit-table-wrap" id="daily-table"></div>
+							</details>
+						</div>
+
+						<div class="htit-card">
 							<h2>Tổng hợp theo tháng</h2>
 							<div class="htit-table-wrap" id="monthly-table"></div>
 						</div>
@@ -191,8 +191,8 @@
 						</div>
 
 						<div class="htit-note">
-							<p><strong>Tab HTIT, cách đếm:</strong> tàu <em>vào</em> tính theo ngày tàu đến thực tế (ATA), tàu <em>ra</em> tính theo ngày tàu rời bến thực tế (ATD), giờ Việt Nam. Mỗi chuyến (voyage) là một lượt. Tàu đã đến nhưng chưa rời được tính ở cột vào, chưa tính ở cột ra.</p>
-							<p><strong>DWT:</strong> trọng tải thiết kế (summer deadweight) của từng tàu, tra theo số IMO trên các vessel database công khai (VesselFinder, MagicPort, Maritime Optima). DWT không phải khối lượng hàng thực bốc xếp; sà lan không tính.</p>
+							<p><strong>Tab HTIT, cách đếm:</strong> tàu <em>vào</em> tính theo ngày tàu đến thực tế (ATA), tàu <em>ra</em> tính theo ngày tàu rời bến thực tế (ATD), giờ Việt Nam. Mỗi chuyến (voyage) là một lượt. Tàu đã đến nhưng chưa rời được tính ở cột vào, chưa tính ở cột ra. Vì tàu thường nằm bến 1–2 ngày, số vào và số ra của cùng một ngày thường lệch nhau; cộng cả tháng thì gần bằng nhau.</p>
+							<p><strong>DWT:</strong> trọng tải thiết kế (summer deadweight) của từng tàu, tra theo số IMO trên các vessel database công khai (VesselFinder, MagicPort, Maritime Optima). DWT được cộng theo <em>lượt vào</em> (mỗi chuyến tính một lần, theo ngày tàu đến), không cộng lượt ra để tránh đếm đôi. DWT không phải khối lượng hàng thực bốc xếp; sà lan không tính.</p>
 							<p><strong>Tàu biển / Sà lan:</strong> phân loại theo trường barge của hệ thống HTIT. Sà lan chủ yếu là tàu feeder nội địa.</p>
 							<p><strong>Tab All PHP / Tân Vũ / Chùa Vẽ:</strong> đếm từ kế hoạch điều động tàu hằng ngày của Cảng vụ Hàng hải Hải Phòng. Tàu <em>vào</em> là tàu cập vào bến (từ biển hoặc di chuyển từ nơi khác tới), tàu <em>ra</em> là tàu rời bến. Bỏ qua tàu lai và phương tiện có LOA dưới 50 m. Giờ là giờ kế hoạch, có thể lệch so với thực tế.</p>
 							<p><strong>Nguồn:</strong> <a href="https://eport.htit.com.vn/search?item=vessel" rel="noopener" target="_blank">HTIT eport</a> (tab HTIT) và <a href="https://csdltau.cangvuhaiphong.gov.vn/pages/ship_plan.aspx" rel="noopener" target="_blank">Cảng vụ Hàng hải Hải Phòng</a> (các tab còn lại). Số liệu mang tính tham khảo, không phải khuyến nghị đầu tư.</p>
